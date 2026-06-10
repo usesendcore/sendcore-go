@@ -38,6 +38,7 @@ type Client struct {
 	Analytics     *AnalyticsResource
 	Webhooks      *WebhooksResource
 	Workflows     *WorkflowsResource
+	AgentInboxes  *AgentInboxesResource
 }
 
 func New(apiKeyOrConfig interface{}) (*Client, error) {
@@ -103,6 +104,7 @@ func (c *Client) init() {
 	c.Analytics = &AnalyticsResource{client: c}
 	c.Webhooks = &WebhooksResource{client: c}
 	c.Workflows = &WorkflowsResource{client: c}
+	c.AgentInboxes = &AgentInboxesResource{client: c}
 }
 
 func (c *Client) do(method, path string, body interface{}) ([]byte, error) {

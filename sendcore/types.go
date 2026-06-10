@@ -245,3 +245,54 @@ type AddSuppressionParams struct {
 	Email  string `json:"email"`
 	Reason string `json:"reason,omitempty"`
 }
+
+// ─── Agent Inbox Types ──────────────────────────
+
+type AgentInbox struct {
+	Id           string            `json:"id"`
+	EmailAddress string            `json:"emailAddress"`
+	DisplayName  string            `json:"displayName,omitempty"`
+	WebhookUrl   string            `json:"webhookUrl,omitempty"`
+	Status       string            `json:"status"`
+	Metadata     map[string]any    `json:"metadata,omitempty"`
+	CreatedAt    string            `json:"createdAt"`
+	UpdatedAt    string            `json:"updatedAt"`
+}
+
+type CreateAgentInboxParams struct {
+	DisplayName string         `json:"displayName,omitempty"`
+	WebhookUrl  string         `json:"webhookUrl,omitempty"`
+	Metadata    map[string]any `json:"metadata,omitempty"`
+}
+
+type InboundEmail struct {
+	Id          string `json:"id"`
+	InboxId     string `json:"inboxId"`
+	FromAddress string `json:"fromAddress"`
+	FromName    string `json:"fromName,omitempty"`
+	ToAddress   string `json:"toAddress"`
+	Subject     string `json:"subject,omitempty"`
+	BodyText    string `json:"bodyText,omitempty"`
+	BodyHtml    string `json:"bodyHtml,omitempty"`
+	ParsedOtp   string `json:"parsedOtp,omitempty"`
+	MessageId   string `json:"messageId,omitempty"`
+	InReplyTo   string `json:"inReplyTo,omitempty"`
+	References  string `json:"references,omitempty"`
+	IsRead      bool   `json:"isRead"`
+	ReceivedAt  string `json:"receivedAt"`
+}
+
+type SendAsAgentParams struct {
+	To        []string `json:"to"`
+	Subject   string   `json:"subject"`
+	Body      string   `json:"body"`
+	InReplyTo string   `json:"inReplyTo,omitempty"`
+}
+
+type PaginatedEmails struct {
+	Data       []InboundEmail `json:"data"`
+	Page       int            `json:"page"`
+	Limit      int            `json:"limit"`
+	Total      int            `json:"total"`
+	TotalPages int            `json:"totalPages"`
+}
