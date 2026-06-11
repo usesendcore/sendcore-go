@@ -263,6 +263,8 @@ type CreateAgentInboxParams struct {
 	DisplayName string         `json:"displayName,omitempty"`
 	WebhookUrl  string         `json:"webhookUrl,omitempty"`
 	Metadata    map[string]any `json:"metadata,omitempty"`
+	DomainId    string         `json:"domainId,omitempty"`
+	LocalPrefix string         `json:"localPrefix,omitempty"`
 }
 
 type InboundEmail struct {
@@ -282,11 +284,37 @@ type InboundEmail struct {
 	ReceivedAt  string `json:"receivedAt"`
 }
 
+type InboundAttachment struct {
+	Id       string `json:"id"`
+	EmailId  string `json:"emailId"`
+	Filename string `json:"filename"`
+	MimeType string `json:"mimeType"`
+	Size     int    `json:"size"`
+}
+
+type InboundThread struct {
+	Id             string `json:"id"`
+	InboxId        string `json:"inboxId"`
+	Subject        string `json:"subject,omitempty"`
+	EmailCount     int    `json:"emailCount"`
+	LastSnippet    string `json:"lastSnippet,omitempty"`
+	LastActivityAt string `json:"lastActivityAt"`
+	IsRead         bool   `json:"isRead"`
+}
+
 type SendAsAgentParams struct {
 	To        []string `json:"to"`
 	Subject   string   `json:"subject"`
 	Body      string   `json:"body"`
-	InReplyTo string   `json:"inReplyTo,omitempty"`
+	ThreadId  string   `json:"threadId,omitempty"`
+}
+
+type PaginatedThreads struct {
+	Data       []InboundThread `json:"data"`
+	Page       int             `json:"page"`
+	Limit      int             `json:"limit"`
+	Total      int             `json:"total"`
+	TotalPages int             `json:"totalPages"`
 }
 
 type PaginatedEmails struct {

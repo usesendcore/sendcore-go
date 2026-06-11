@@ -60,21 +60,31 @@ func (r *AgentInboxesResource) SetWebhook(id, url string) (*AgentInbox, error) {
 	return &inbox, nil
 }
 
-func (r *AgentInboxesResource) GetEmails(id string, page, limit int) (*PaginatedEmails, error) {
+func (r *AgentInboxesResource) GetEmails(id string, page, limit int, search string) (*PaginatedEmails, error) {
 	path := "/agent-inboxes/" + id + "/emails"
-	if page > 0 || limit > 0 {
-		path += "?"
+	qs := ""
+	if page > 0 || limit > 0 || search != "" {
+		qs += "?"
+		first := true
 		if page > 0 {
-			path += "page=" + itoa(page)
+			qs += "page=" + itoa(page)
+			first = false
 		}
 		if limit > 0 {
-			if page > 0 {
-				path += "&"
+			if !first {
+				qs += "&"
 			}
-			path += "limit=" + itoa(limit)
+			qs += "limit=" + itoa(limit)
+			first = false
+		}
+		if search != "" {
+			if !first {
+				qs += "&"
+			}
+			qs += "search=" + search
 		}
 	}
-	b, err := r.client.do("GET", path, nil)
+	b, err := r.client.do("GET", path+qs, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -104,6 +114,70 @@ func (r *AgentInboxesResource) MarkAsRead(inboxId, emailId string) error {
 
 func (r *AgentInboxesResource) SendEmail(id string, params SendAsAgentParams) (map[string]any, error) {
 	b, err := r.client.do("POST", "/agent-inboxes/"+id+"/send", params)
+	if err != nil {
+		return nil, err
+	}
+	var result map[string]any
+	if err := json.Unmarshal(b, &result); err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
+func (r *AgentInboxesResource) ListThreads(inboxId string, page, limit int) (*PaginatedThreads, error) {
+	path := "/agent-inboxes/" + inboxId + "/threads"
+	qs := ""
+	if page > 0 || limit > 0 {
+		qs += "?"
+		first := true
+		if page > 0 {
+			qs += "page=" + itoa(page)
+			first = false
+		}
+		if limit > 0 {
+			if !first {
+				qs += "&"
+			}
+			qs += "limit=" + itoa(limit)
+		}
+	}
+	b, err := r.client.do("GET", path+qs, nil)
+	if err != nil {
+		return nil, err
+	}
+	var result PaginatedThreads
+	if err := json.Unmarshal(b, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+func (r *AgentInboxesResource) GetThread(inboxId, threadId string) (map[string]any, error) {
+	b, err := r.client.do("GET", "/agent-inboxes/"+inboxId+"/threads/"+threadId, nil)
+	if err != nil {
+		return nil, err
+	}
+	var result map[string]any
+	if err := json.Unmarshal(b, &result); err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
+func (r *AgentInboxesResource) GetThreadByEmail(inboxId, emailId string) (map[string]any, error) {
+	b, err := r.client.do("GET", "/agent-inboxes/"+inboxId+"/emails/"+emailId+"/thread", nil)
+	if err != nil {
+		return nil, err
+	}
+	var result map[string]any
+	if err := json.Unmarshal(b, &result); err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
+func (r *AgentInboxesResource) GetAttachment(inboxId, emailId, attachmentId string) (map[string]any, error) {
+	b, err := r.client.do("GET", "/agent-inboxes/"+inboxId+"/emails/"+emailId+"/attachments/"+attachmentId, nil)
 	if err != nil {
 		return nil, err
 	}
